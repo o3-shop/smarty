@@ -36,5 +36,8 @@
     },
     "replace": {
         "smarty/smarty": "2.6.33"
+    },
+    "archive": {
+        "exclude": [".next-bump"]
     }
 }
