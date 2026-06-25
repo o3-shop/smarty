@@ -8,3 +8,4 @@ utilies/*.php
 /composer.lock
 /vendor
 /tests
+.DS_Store
