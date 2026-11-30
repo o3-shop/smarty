@@ -62,7 +62,9 @@ function smarty_modifier_escape($string, $esc_type = 'html', $char_set = 'ISO-88
 
         case 'javascript':
             // escape quotes and backslashes, newlines, etc.
-            return strtr($string, array('\\'=>'\\\\',"'"=>"\\'",'"'=>'\\"',"\r"=>'\\r',"\n"=>'\\n','</'=>'<\/'));
+            // CVE-2023-28447: also break up <!--, <script and template literals.
+            return strtr($string, array('\\'=>'\\\\',"'"=>"\\'",'"'=>'\\"',"\r"=>'\\r',"\n"=>'\\n','</'=>'<\/',
+                '<!--'=>'<\!--','<s'=>'<\s','<S'=>'<\S','`'=>'\\`','${'=>'\\$\\{'));
             
         case 'mail':
             // safe way to display e-mail address on a web page

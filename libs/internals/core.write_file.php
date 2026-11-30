@@ -44,7 +44,8 @@ function smarty_core_write_file($params, &$smarty)
         @unlink($params['filename']);
         @rename($_tmp_file, $params['filename']);
     }
-    @chmod($params['filename'], $smarty->_file_perms);
+    // CVE-2009-5054: respect the process umask instead of forcing _file_perms.
+    @chmod($params['filename'], $smarty->_file_perms & ~umask());
 
     return true;
 }
