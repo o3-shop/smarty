@@ -100,18 +100,20 @@ function smarty_function_mailto($params, &$smarty)
         return;
     }
 
-    if ($encode == 'javascript' ) {
-        $string = 'document.write(\'<a href="mailto:'.$address.'" '.$extra.'>'.$text.'</a>\');';
+    // CVE-2018-25047: escape address and text once and never eval() them
+    // (ported from Smarty 3.1.47).
+    $string = '<a href="mailto:' . htmlspecialchars($address, ENT_QUOTES | ENT_SUBSTITUTE) . '" ' . $extra . '>'
+        . htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE) . '</a>';
 
+    if ($encode == 'javascript' ) {
         $js_encode = '';
         for ($x=0; $x < strlen($string); $x++) {
             $js_encode .= '%' . bin2hex($string[$x]);
         }
 
-        return '<script type="text/javascript">eval(unescape(\''.$js_encode.'\'))</script>';
+        return '<script type="text/javascript">document.write(unescape(\''.$js_encode.'\'))</script>';
 
     } elseif ($encode == 'javascript_charcode' ) {
-        $string = '<a href="mailto:'.$address.'" '.$extra.'>'.$text.'</a>';
 
         for($x = 0, $y = strlen($string); $x < $y; $x++ ) {
             $ord[] = ord($string[$x]);   
@@ -154,7 +156,7 @@ function smarty_function_mailto($params, &$smarty)
 
     } else {
         // no encoding
-        return '<a href="mailto:'.$address.'" '.$extra.'>'.$text.'</a>';
+        return $string;
 
     }
 

@@ -74,6 +74,20 @@ function smarty_function_math($params, &$smarty)
         }
     }
 
+    // CVE-2021-29454: only numbers, identifiers, operators and parentheses may
+    // reach eval() (ported from Smarty 3.1.39). Octal/hex-escaped strings such
+    // as ("\163\171\163\164\145\155")("id") are rejected here.
+    $equation = preg_replace('/\s+/', '', $equation);
+    $number = '(?:\d+(?:[,.]\d+)?|pi|π)';
+    $functionsOrVars = '((?:0x[a-fA-F0-9]+)|([a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*))';
+    $operators = '[+\/*\^%-]';
+    $regexp = '/^((' . $number . '|' . $functionsOrVars . '|(' . $functionsOrVars . '\s*\((?1)+\)|\((?1)+\)))(?:' . $operators . '(?1))?)+$/';
+    if (!preg_match($regexp, $equation)) {
+        trigger_error("math: illegal characters", E_USER_WARNING);
+
+        return;
+    }
+
     // match all vars in equation, make sure all are passed
     preg_match_all('!(?:0x[a-fA-F0-9]+)|([a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*)!', $equation, $match);
 
