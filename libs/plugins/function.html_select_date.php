@@ -133,6 +133,12 @@ function smarty_function_html_select_date($params, &$smarty)
         }
     }
 
+    // GHSA-966m-5mq6-5q48: both end up inside name="..." of the <select> tags.
+    $prefix = smarty_function_escape_special_chars($prefix);
+    if (null !== $field_array) {
+        $field_array = smarty_function_escape_special_chars($field_array);
+    }
+
     if (preg_match('!^-\d+$!', $time)) {
         // negative timestamp, use date()
         $time = date('Y-m-d', $time);

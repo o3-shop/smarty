@@ -87,4 +87,25 @@ umask($old);
 clearstatcache();
 check((fileperms($file) & 0777) === 0600, 'write_file applies umask 0077 (expected 0600)');
 
+// GHSA-966m-5mq6-5q48: {html_options} name, {html_select_date}/{html_select_time}
+// prefix and field_array reach the <select> tag unescaped.
+$evil = 'x"><script>alert(1)</script>';
+$out = $r('{html_options name=$e options=$o}', false, ['e' => $evil, 'o' => ['a' => 'A']]);
+check(strpos($out, '<script') === false, 'html_options name is HTML-escaped');
+check(strpos($r('{html_options name="country" options=$o}', false, ['o' => ['a' => 'A']]), '<select name="country">') === 0, 'html_options plain name unchanged');
+foreach (['prefix', 'field_array'] as $param) {
+    $out = $r('{html_select_date ' . $param . '=$e}', false, ['e' => $evil]);
+    check(strpos($out, '<script') === false, "html_select_date $param is HTML-escaped");
+    $out = $r('{html_select_time ' . $param . '=$e}', false, ['e' => $evil]);
+    check(strpos($out, '<script') === false, "html_select_time $param is HTML-escaped");
+}
+check(strpos($r('{html_select_date prefix="Birth_"}'), 'name="Birth_Month"') !== false, 'html_select_date plain prefix unchanged');
+
+// GHSA-x8f6-7h7x-vqq8 (2.6 variant): in security mode {html_image} read the file,
+// or fetched a URL, before its secure-dir check, and only warned afterwards.
+$png = $dir . '/outside.png';
+file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='));
+check(strpos($r('{html_image file=$f}', true, ['f' => $png]), '<img') === false, 'html_image refuses a file outside the secure dirs in security mode');
+check(strpos($r('{html_image file=$f}', false, ['f' => $png]), 'width="1"') !== false, 'html_image without security still reads the size');
+
 echo "OK ($checks checks)\n";
