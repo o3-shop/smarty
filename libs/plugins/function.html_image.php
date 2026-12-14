@@ -69,7 +69,7 @@ function smarty_function_html_image($params, &$smarty)
 
             case 'link':
             case 'href':
-                $prefix = '<a href="' . $_val . '">';
+                $prefix = '<a href="' . smarty_function_escape_special_chars($_val) . '">';
                 $suffix = '</a>';
                 break;
 
@@ -95,6 +95,14 @@ function smarty_function_html_image($params, &$smarty)
     }
     
     if(!isset($params['width']) || !isset($params['height'])) {
+        // Check before getimagesize(): it reads any file and fetches any URL (GHSA-x8f6-7h7x-vqq8).
+        if ($smarty->security &&
+            ($_params = array('resource_type' => 'file', 'resource_name' => $_image_path)) &&
+            (require_once(SMARTY_CORE_DIR . 'core.is_secure.php')) &&
+            (!smarty_core_is_secure($_params, $smarty)) ) {
+            $smarty->trigger_error("html_image: (secure) '$_image_path' not in secure directory", E_USER_NOTICE);
+            return;
+        }
         if(!$_image_data = @getimagesize($_image_path)) {
             if(!file_exists($_image_path)) {
                 $smarty->trigger_error("html_image: unable to find '$_image_path'", E_USER_NOTICE);
@@ -107,12 +115,6 @@ function smarty_function_html_image($params, &$smarty)
                 return;
             }
         }
-        if ($smarty->security &&
-            ($_params = array('resource_type' => 'file', 'resource_name' => $_image_path)) &&
-            (require_once(SMARTY_CORE_DIR . 'core.is_secure.php')) &&
-            (!smarty_core_is_secure($_params, $smarty)) ) {
-            $smarty->trigger_error("html_image: (secure) '$_image_path' not in secure directory", E_USER_NOTICE);
-        }        
         
         if(!isset($params['width'])) {
             $width = $_image_data[0];
@@ -134,7 +136,7 @@ function smarty_function_html_image($params, &$smarty)
         $height = round($height * $_resize);
     }
 
-    return $prefix . '<img src="'.$path_prefix.$file.'" alt="'.$alt.'" width="'.$width.'" height="'.$height.'"'.$extra.' />' . $suffix;
+    return $prefix . '<img src="'.smarty_function_escape_special_chars($path_prefix.$file).'" alt="'.$alt.'" width="'.smarty_function_escape_special_chars($width).'" height="'.smarty_function_escape_special_chars($height).'"'.$extra.' />' . $suffix;
 }
 
 /* vim: set expandtab: */

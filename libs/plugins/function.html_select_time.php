@@ -25,6 +25,7 @@ function smarty_function_html_select_time($params, &$smarty)
 {
     require_once $smarty->_get_plugin_filepath('shared','make_timestamp');
     require_once $smarty->_get_plugin_filepath('function','html_options');
+    require_once $smarty->_get_plugin_filepath('shared','escape_special_chars');
     /* Default values. */
     $prefix             = "Time_";
     $time               = time();
@@ -75,6 +76,12 @@ function smarty_function_html_select_time($params, &$smarty)
             default:
                 $smarty->trigger_error("[html_select_time] unknown parameter $_key", E_USER_WARNING);
         }
+    }
+
+    // GHSA-966m-5mq6-5q48: both end up inside name="..." of the <select> tags.
+    $prefix = smarty_function_escape_special_chars($prefix);
+    if (null !== $field_array) {
+        $field_array = smarty_function_escape_special_chars($field_array);
     }
 
     $time = smarty_make_timestamp($time);

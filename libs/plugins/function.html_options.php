@@ -88,7 +88,8 @@ function smarty_function_html_options($params, &$smarty)
     }
 
     if(!empty($name)) {
-        $_html_result = '<select name="' . $name . '"' . $extra . '>' . "\n" . $_html_result . '</select>' . "\n";
+        // GHSA-966m-5mq6-5q48: name was the one attribute written unescaped.
+        $_html_result = '<select name="' . smarty_function_escape_special_chars($name) . '"' . $extra . '>' . "\n" . $_html_result . '</select>' . "\n";
     }
 
     return $_html_result;
