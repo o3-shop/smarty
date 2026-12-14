@@ -69,7 +69,7 @@ function smarty_function_html_image($params, &$smarty)
 
             case 'link':
             case 'href':
-                $prefix = '<a href="' . $_val . '">';
+                $prefix = '<a href="' . smarty_function_escape_special_chars($_val) . '">';
                 $suffix = '</a>';
                 break;
 
@@ -136,7 +136,7 @@ function smarty_function_html_image($params, &$smarty)
         $height = round($height * $_resize);
     }
 
-    return $prefix . '<img src="'.$path_prefix.$file.'" alt="'.$alt.'" width="'.$width.'" height="'.$height.'"'.$extra.' />' . $suffix;
+    return $prefix . '<img src="'.smarty_function_escape_special_chars($path_prefix.$file).'" alt="'.$alt.'" width="'.smarty_function_escape_special_chars($width).'" height="'.smarty_function_escape_special_chars($height).'"'.$extra.' />' . $suffix;
 }
 
 /* vim: set expandtab: */

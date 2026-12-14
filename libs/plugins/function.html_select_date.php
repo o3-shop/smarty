@@ -205,7 +205,7 @@ function smarty_function_html_select_date($params, &$smarty)
             $month_result .= '"' . $prefix . 'Month"';
         }
         if (null !== $month_size){
-            $month_result .= ' size="' . $month_size . '"';
+            $month_result .= ' size="' . smarty_function_escape_special_chars($month_size) . '"';
         }
         if (null !== $month_extra){
             $month_result .= ' ' . $month_extra;
@@ -242,7 +242,7 @@ function smarty_function_html_select_date($params, &$smarty)
             $day_result .= '"' . $prefix . 'Day"';
         }
         if (null !== $day_size){
-            $day_result .= ' size="' . $day_size . '"';
+            $day_result .= ' size="' . smarty_function_escape_special_chars($day_size) . '"';
         }
         if (null !== $all_extra){
             $day_result .= ' ' . $all_extra;
@@ -289,7 +289,7 @@ function smarty_function_html_select_date($params, &$smarty)
             }
             $year_result .= '<select name="' . $year_name . '"';
             if (null !== $year_size){
-                $year_result .= ' size="' . $year_size . '"';
+                $year_result .= ' size="' . smarty_function_escape_special_chars($year_size) . '"';
             }
             if (null !== $all_extra){
                 $year_result .= ' ' . $all_extra;

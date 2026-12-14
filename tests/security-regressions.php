@@ -108,4 +108,21 @@ file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1H
 check(strpos($r('{html_image file=$f}', true, ['f' => $png]), '<img') === false, 'html_image refuses a file outside the secure dirs in security mode');
 check(strpos($r('{html_image file=$f}', false, ['f' => $png]), 'width="1"') !== false, 'html_image without security still reads the size');
 
+// Same plugins, named parameters outside the advisory's six (review of o3-shop/smarty#3).
+foreach (['month_size', 'day_size', 'year_size'] as $param) {
+    $out = $r('{html_select_date ' . $param . '=$e}', false, ['e' => $evil]);
+    check(strpos($out, '<script') === false, "html_select_date $param is HTML-escaped");
+}
+foreach (['href', 'link', 'file', 'path_prefix', 'width', 'height'] as $param) {
+    $params = ['file' => 'x.png', 'width' => '1', 'height' => '1'];
+    $params[$param] = $evil;
+    $tpl = '{html_image';
+    foreach ($params as $k => $v) {
+        $tpl .= ' ' . $k . '=$' . $k;
+    }
+    $out = $r($tpl . '}', false, $params);
+    check(strpos($out, '<script') === false, "html_image $param is HTML-escaped");
+}
+check(strpos($r('{html_image file="/a.png" width=2 height=3 href="/x?a=1&b=2"}'), '<a href="/x?a=1&amp;b=2"><img src="') === 0, 'html_image plain link and size still render');
+
 echo "OK ($checks checks)\n";
